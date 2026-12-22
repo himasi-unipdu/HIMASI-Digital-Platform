@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function hasUserProfile() {
+      return signedIn() && exists(userPath(request.auth.uid));
+    }
+
+    function currentUser() {
+      return get(userPath(request.auth.uid)).data;
+    }
+
+    function isSuperAdmin() {
+      return hasUserProfile() && currentUser().role == 'super_admin';
+    }
+
+    function isEventAdmin(eventId) {
+      return hasUserProfile()
+        && currentUser().role == 'event_admin'
+        && eventId in currentUser().assignedEventIds;
+    }
+
+    function canManageEvent(eventId) {
+      return isSuperAdmin() || isEventAdmin(eventId);
+    }
+
+    function ownsRegistration() {
+      return signedIn() && resource.data.applicantUserId == request.auth.uid;
+    }
+
+    function competitionFor(competitionId) {
+      return get(/databases/$(database)/documents/competitions/$(competitionId)).data;
+    }
+
+    function eventFor(eventId) {
+      return get(/databases/$(database)/documents/events/$(eventId)).data;
+    }
+
+    function validRegistrationAgainstCompetition() {
+      let competition = competitionFor(request.resource.data.competitionId);
+      let event = eventFor(request.resource.data.eventId);
+      return event.status == 'published'
+        && event.registrationOpen == true
+        && competition.isActive == true
+        && competition.eventId == request.resource.data.eventId
+        && competition.categoryCode == request.resource.data.categoryCode
+        && competition.registrationFee == request.resource.data.feeSnapshot.amount
+        && request.resource.data.participationType in competition.registrationModes
+        && (
+          (request.resource.data.participationType == 'individual'
+            && request.resource.data.members.size() == 0)
+          ||
+          (request.resource.data.participationType == 'team'
+            && request.resource.data.members.size() + 1 <= competition.maxParticipants)
+        );
+    }
+
+    function hasMinimumSubmissionFiles() {
+      return request.resource.data.fileIds.size() >= 2
+        && (
+          !(request.resource.data.categoryCode == 'uiux'
+            && request.resource.data.participationType == 'team')
+          || request.resource.data.fileIds.size() >= 3
+        );
+    }
+
+    match /users/{uid} {
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'participant'
+        && request.resource.data.assignedEventIds == []
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'phone', 'institution',
+          'educationLevel', 'role', 'assignedEventIds', 'createdAt', 'updatedAt'
+        ]);
+
+      allow read: if signedIn() && (request.auth.uid == uid || isSuperAdmin());
+
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName', 'phone', 'institution', 'educationLevel', 'updatedAt'
+        ]);
+
+      allow update: if isSuperAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'role', 'assignedEventIds', 'updatedAt'
+        ]);
+
+      allow delete: if isSuperAdmin();
+    }
+
+    match /events/{eventId} {
+      allow read: if resource.data.status == 'published'
+        || canManageEvent(eventId);
+      allow create: if isSuperAdmin();
+      allow update: if canManageEvent(eventId);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /competitions/{competitionId} {
+      allow read: if resource.data.isActive == true
+        || canManageEvent(resource.data.eventId);
+      allow create: if canManageEvent(request.resource.data.eventId);
+      allow update: if canManageEvent(resource.data.eventId)
+        && request.resource.data.eventId == resource.data.eventId;
+      allow delete: if canManageEvent(resource.data.eventId);
+    }
+
+    match /registrations/{registrationId} {
+      // Deterministic document ID enforces one owner-account registration per event.
+      allow create: if signedIn()
+        && registrationId == request.resource.data.eventId + '__' + request.auth.uid
+        && request.resource.data.applicantUserId == request.auth.uid
+        && request.resource.data.registrationStatus == 'draft'
+        && request.resource.data.paymentStatus == 'awaiting_proof'
+        && request.resource.data.fileIds == []
+        && request.resource.data.keys().hasOnly([
+          'registrationCode', 'eventId', 'competitionId', 'categoryCode',
+          'applicantUserId', 'participationType', 'teamName', 'leader',
+          'members', 'feeSnapshot', 'registrationStatus', 'paymentStatus',
+          'fileIds', 'revisionNote', 'createdAt', 'updatedAt'
+        ])
+        && validRegistrationAgainstCompetition();
+
+      allow read: if ownsRegistration()
+        || canManageEvent(resource.data.eventId);
+
+      // Participant can edit a draft/revision and submit it after file references exist.
+      allow update: if ownsRegistration()
+        && resource.data.registrationStatus in ['draft', 'revision']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'leader', 'members', 'teamName', 'fileIds', 'registrationStatus',
+          'paymentStatus', 'revisionNote', 'updatedAt'
+        ])
+        && request.resource.data.paymentStatus in ['awaiting_proof', 'proof_submitted']
+        && (
+          request.resource.data.registrationStatus in ['draft', 'revision']
+          || (
+            request.resource.data.registrationStatus == 'submitted'
+            && request.resource.data.paymentStatus == 'proof_submitted'
+            && hasMinimumSubmissionFiles()
+          )
+        );
+
+      // Event Admin can update only review/payment states, never participant identity fields.
+      allow update: if canManageEvent(resource.data.eventId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'registrationStatus', 'paymentStatus', 'revisionNote', 'updatedAt'
+        ]);
+
+      allow delete: if isSuperAdmin();
+    }
+
+    match /registration_files/{fileId} {
+      allow create: if signedIn()
+        && request.resource.data.uploadedBy == request.auth.uid
+        && request.resource.data.documentType in [
+          'payment_proof', 'instagram_follow_proof', 'team_identity_pdf'
+        ]
+        && exists(/databases/$(database)/documents/registrations/$(request.resource.data.registrationId))
+        && get(/databases/$(database)/documents/registrations/$(request.resource.data.registrationId)).data.applicantUserId == request.auth.uid
+        && get(/databases/$(database)/documents/registrations/$(request.resource.data.registrationId)).data.registrationStatus in ['draft', 'revision']
+        && get(/databases/$(database)/documents/registrations/$(request.resource.data.registrationId)).data.eventId == request.resource.data.eventId
+        && request.resource.data.keys().hasOnly([
+          'registrationId', 'eventId', 'uploadedBy', 'documentType',
+          'provider', 'objectKey', 'originalName', 'mimeType', 'sizeBytes', 'createdAt'
+        ]);
+
+      allow read: if signedIn()
+        && (
+          get(/databases/$(database)/documents/registrations/$(resource.data.registrationId)).data.applicantUserId == request.auth.uid
+          || canManageEvent(resource.data.eventId)
+        );
+
+      allow update: if canManageEvent(resource.data.eventId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'reviewStatus', 'reviewNote', 'reviewedBy', 'reviewedAt'
+        ]);
+
+      allow delete: if isSuperAdmin();
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if resource.data.isPublished == true
+        || canManageEvent(resource.data.eventId);
+      allow create: if canManageEvent(request.resource.data.eventId);
+      allow update: if canManageEvent(resource.data.eventId)
+        && request.resource.data.eventId == resource.data.eventId;
+      allow delete: if canManageEvent(resource.data.eventId);
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if isSuperAdmin() || isEventAdmin(resource.data.eventId);
+      allow create: if canManageEvent(request.resource.data.eventId)
+        && request.resource.data.actorUid == request.auth.uid;
+      allow update, delete: if isSuperAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read, write: if isSuperAdmin();
+    }
+
+    // Deny every collection/path not explicitly declared above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
