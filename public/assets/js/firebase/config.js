@@ -7,7 +7,7 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth
 import { getFirestore } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 export const firebaseConfig = {
-  apiKey: 'AIzaSyBIsyPUqK61Zfsz7S3gDTQHkPjsWjPkc70',
+  apiKey: 'AIzaSyBIsyPUqG61Zfsz7S3gDTQHkPjsWjPkc70',
   authDomain: 'himasi-digital-platform.firebaseapp.com',
   projectId: 'himasi-digital-platform',
   storageBucket: 'himasi-digital-platform.firebasestorage.app',

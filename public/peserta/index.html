@@ -4,19 +4,33 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111f">
     <title>Area Peserta · HIMASI Digital</title>
     <link rel="stylesheet" href="/assets/css/global.css">
+    <link rel="stylesheet" href="/assets/css/auth.css">
 </head>
 
 <body>
-    <main class="container">
-        <section class="page-hero"><span class="eyebrow">Participant Area</span>
-            <h1>Dashboard peserta <span class="gradient-text">segera hadir</span></h1>
-            <p class="lead">Area peserta akan menampilkan profil, kode pendaftaran, status administrasi, dan status
-                pembayaran setelah modul pendaftaran selesai.</p>
-            <p><a class="button button-primary" href="/">Kembali ke beranda</a></p>
+    <main class="container auth-shell">
+        <a class="brand" href="/"><span class="brand-mark">H</span><span>HIMASI <span
+                    class="muted">Digital</span></span></a>
+        <section class="auth-card">
+            <span class="eyebrow">Participant Area</span>
+            <h1>Dashboard <span class="gradient-text">peserta</span></h1>
+            <p class="muted">Area akun peserta HIMASI Digital Platform.</p>
+            <div class="notice" id="participant-state" role="status">Memeriksa sesi login...</div>
+            <div style="margin-top:22px">
+                <p><strong>Nama:</strong> <span id="participant-name">—</span></p>
+                <p><strong>Email:</strong> <span id="participant-email">—</span></p>
+                <p><strong>Role:</strong> <span id="participant-role">—</span></p>
+            </div>
+            <p class="muted">Fitur pendaftaran kompetisi akan ditambahkan setelah validasi database dan alur dokumen
+                selesai.</p>
+            <button class="button button-secondary auth-submit" id="logout-button" type="button" hidden>Keluar</button>
+            <p class="auth-switch"><a href="/">Kembali ke beranda</a></p>
         </section>
     </main>
+    <script type="module" src="/assets/js/pages/participant-home.js"></script>
 </body>
 
 </html>

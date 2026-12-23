@@ -4,19 +4,29 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin · HIMASI Digital</title>
+    <meta name="theme-color" content="#07111f">
+    <title>Area Panitia · HIMASI Digital</title>
     <link rel="stylesheet" href="/assets/css/global.css">
+    <link rel="stylesheet" href="/assets/css/auth.css">
 </head>
 
 <body>
-    <main class="container">
-        <section class="page-hero"><span class="eyebrow">Administration</span>
-            <h1>Admin dashboard <span class="gradient-text">belum aktif</span></h1>
-            <p class="lead">Akses admin akan dibatasi oleh role dan penugasan event di Firestore Rules. Halaman ini
-                belum menampilkan data.</p>
-            <p><a class="button button-primary" href="/">Kembali ke beranda</a></p>
+    <main class="container auth-shell">
+        <a class="brand" href="/"><span class="brand-mark">H</span><span>HIMASI <span
+                    class="muted">Digital</span></span></a>
+        <section class="auth-card">
+            <span class="eyebrow">Administration Area</span>
+            <h1>Dashboard <span class="gradient-text">panitia</span></h1>
+            <p class="muted">Halaman awal untuk Event Admin dan Super Admin.</p>
+            <div class="notice" id="admin-state" role="status">Memeriksa sesi dan kewenangan...</div>
+            <p><strong>Email:</strong> <span id="admin-email">—</span></p>
+            <p><strong>Role:</strong> <span id="admin-role">—</span></p>
+            <button class="button button-secondary auth-submit" id="logout-button" type="button" hidden>Keluar</button>
+            <p class="muted">Fitur manajemen event dan verifikasi peserta belum diaktifkan.</p>
+            <p class="auth-switch"><a href="/">Kembali ke beranda</a></p>
         </section>
     </main>
+    <script type="module" src="/assets/js/pages/admin-home.js"></script>
 </body>
 
 </html>

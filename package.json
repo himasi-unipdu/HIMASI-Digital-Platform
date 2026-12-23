@@ -1,0 +1,14 @@
+{
+  "name": "himasi-digital-platform",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "HIMASI competition management platform using Firebase Hosting, Authentication, and Cloud Firestore.",
+  "scripts": {
+    "test:rules": "firebase emulators:exec --only firestore --project demo-himasi-digital-platform \"node --test tests/firestore.rules.test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.1"
+  }
+}

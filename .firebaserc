@@ -1,7 +1,6 @@
 {
   "projects": {
+    "default": "himasi-digital-platform",
     "himasi-digital-platform": "himasi-digital-platform"
-  },
-  "targets": {},
-  "etags": {}
+  }
 }

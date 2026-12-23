@@ -15,6 +15,7 @@
 | ADR-011 | Pengumpulan karya tetap melalui tautan eksternal pada rilis awal | Accepted for HITC 2026 | Juklak menyebut Linktree https://linktr.ee/HITC2026; tautan event baru harus dikonfirmasi. |
 | ADR-012 | Jadwal HITC 2026 diperlakukan historis | Accepted | Jadwal Januari–Februari 2026 sudah berlalu per 22 Desember 2026. |
 | ADR-013 | Firebase Storage tidak digunakan pada paket Spark | Accepted | Cloud Storage for Firebase memerlukan Blaze untuk bucket; gunakan provider eksternal. |
+| ADR-014 | Firestore connection test memakai koleksi sementara `connection_tests/{uid}` | Accepted for development | Hanya pengguna terautentikasi yang dapat membuat/membaca/menghapus dokumen uji miliknya; dokumen dibersihkan setelah tes. |
 
 ## Open decisions
 

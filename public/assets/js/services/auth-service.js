@@ -1,6 +1,7 @@
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
@@ -84,7 +85,21 @@ export async function completeGoogleRedirectSignIn() {
   return credential.user;
 }
 
+export async function requestPasswordReset(email) {
+  ensureConfigured();
+  await sendPasswordResetEmail(auth, email.trim());
+}
+
 export async function logout() {
   ensureConfigured();
   await signOut(auth);
+}
+
+
+export async function getDashboardPath(user) {
+  ensureConfigured();
+  await ensureParticipantProfile(user);
+  const snapshot = await getDoc(doc(db, 'users', user.uid));
+  const role = snapshot.exists() ? snapshot.data().role : 'participant';
+  return role === 'super_admin' || role === 'event_admin' ? '/admin/' : '/peserta/';
 }

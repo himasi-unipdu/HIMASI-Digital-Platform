@@ -3,7 +3,7 @@
 ## HIMASI Digital Platform — Competition Management
 
 **Versi:** 1.0 (finalisasi kebutuhan awal)  
-**Tanggal:** 22 Desember 2026  
+**Tanggal:** 23 Desember 2026  
 **Organisasi:** Himpunan Mahasiswa Sistem Informasi (HIMASI), Fakultas Sains dan Teknologi, UNIPDU Jombang  
 **Modul pertama:** HIMASI IT Competition (HITC)
 

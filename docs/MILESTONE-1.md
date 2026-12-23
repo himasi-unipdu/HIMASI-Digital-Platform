@@ -1,48 +1,93 @@
-# Milestone 1 — Project Foundation
+# Milestone 1 — Project Foundation & Firebase Integration
 
-## Confirmed in the project
+**Project:** `himasi-digital-platform`  
+**Hosting:** https://himasi-digital-platform.web.app  
+**Status:** Hosting deployed; client integration prepared; live Firestore access and Auth flows require owner-side testing.
+
+## Confirmed by the project owner
 
 - Firebase Project ID: `himasi-digital-platform`.
-- Firebase Hosting deployed successfully.
-- Hosting URL: https://himasi-digital-platform.web.app
-- Firebase CLI project alias selected by the project owner.
-- Firebase Web App configuration supplied and inserted into `public/assets/js/firebase/config.js`.
-- Firebase App, Authentication client, and Firestore client are initialized through modular browser ES modules.
-- Landing page, HITC information page, and registration placeholder are included.
-- Authentication service skeleton supports Email/Password and Google.
-- External private file-storage adapter remains a placeholder.
-- SRS, decision log, and this milestone record are included.
+- Firebase Hosting deployment completed successfully.
+- Firebase Hosting URL: `https://himasi-digital-platform.web.app`.
+- Firebase CLI alias: `himasi-digital-platform`.
+- Firebase Web App configuration supplied and added to `public/assets/js/firebase/config.js`.
+- Owner reports Cloud Firestore database created.
+- Owner reports Firebase Authentication enabled.
+- The Authentication methods selected for the project are Email/Password and Google; verify both provider toggles in Console before user testing.
 
-## Still to verify in Firebase Console
+## Implemented in this update
 
-- Cloud Firestore Database has been created and its location confirmed.
-- Email/Password provider is enabled.
-- Google provider is enabled.
-- Hosting domain is present in Authentication authorized domains.
-- Firestore Rules have been tested in the Emulator before any production deployment.
-- The first Super Admin identity is provisioned securely.
+- Firebase App, Authentication client, and Firestore client use modular browser ES modules from Firebase CDN.
+- Registration and login pages now call Firebase Authentication for Email/Password and Google.
+- New account profiles are created under `users/{uid}` with the client-controlled role fixed to `participant`.
+- Password reset action is available on the login page.
+- Participant page checks the current Auth session and reads the user's own profile from Firestore.
+- `/dev/firebase-check/` runs a real authenticated Firestore create/read/delete test against `connection_tests/{uid}` and attempts to clean up the diagnostic document.
+- Firestore Rules include a narrow, owner-only rule for the temporary connection test document.
+- Local Firestore Emulator configuration and automated baseline Rules tests are included.
 
-## Important distinction
+## Critical configuration note
 
-The Firebase Web App configuration only initializes the client SDK. It does not prove that Firestore has been created or that Authentication providers are enabled. The browser console message confirms app initialization only. Data-access testing is a separate task.
+The Firebase Web App configuration must match the Firebase Console exactly. The API key in `public/assets/js/firebase/config.js` was checked against the configuration supplied by the owner. If the app reports `auth/api-key-not-valid`, compare the value again with Project settings > Your apps.
 
-## Before accepting real registrations
+The Firebase Hosting default domains (`<project-id>.web.app` and `<project-id>.firebaseapp.com`) are normally authorized automatically. For local development, a `localhost` domain may need to be added manually under Authentication > Settings > Authorized domains. Do not authorize arbitrary domains.
 
-1. Review and test Firestore Rules with the Emulator.
-2. Choose and test an external private file-storage provider for payment proof, Instagram follow proof, and UI/UX team identity PDF.
-3. Confirm current competition dates and payment instructions with the committee.
-4. Provision Super Admin securely.
-5. Perform end-to-end tests with test accounts and synthetic data.
+## Required owner-side checks
 
-## Deployment
+1. Confirm Email/Password and Google are enabled under Authentication > Sign-in method.
+2. Confirm `himasi-digital-platform.web.app` is present under Authentication > Settings > Authorized domains.
+3. Run the Firestore Rules unit tests locally before deploying Rules.
+4. Deploy the reviewed Rules file to the intended Firebase project.
+5. Deploy the updated Hosting files.
+6. Test registration/login using test accounts only; then run `/dev/firebase-check/` and verify create/read/delete succeeds.
+7. Confirm the diagnostic document is removed from `connection_tests` after the test.
+
+## Local Rules tests
+
+Requirements: Node.js 20+, Firebase CLI, and Java compatible with the Firestore Emulator.
 
 ```powershell
-firebase use
+npm install
+npm run test:rules
+```
+
+The tests check:
+
+- Anonymous users cannot access connection-test documents.
+- An authenticated user can create/read/delete only their own diagnostic document.
+- A user cannot read another user's diagnostic document.
+- A user can create their own `participant` profile.
+- A user cannot assign themselves `super_admin`.
+- A user cannot read another participant's profile.
+
+Only after the tests pass:
+
+```powershell
+firebase use himasi-digital-platform
+firebase deploy --only firestore:rules,firestore:indexes
+```
+
+## Hosting deployment
+
+```powershell
+firebase use himasi-digital-platform
 firebase deploy --only hosting
 ```
 
-Deploy Firestore Rules only after Emulator tests pass:
+## Live integration test
 
-```powershell
-firebase deploy --only firestore:rules,firestore:indexes
-```
+1. Open `/auth/register/` on the deployed Hosting domain and create a test account with Email/Password.
+2. Confirm the account appears in Authentication > Users.
+3. Confirm a corresponding `users/{uid}` profile exists in Firestore with `role: participant`.
+4. Log out and log in at `/auth/login/`.
+5. Open `/dev/firebase-check/` while signed in and click **Jalankan tes Firestore**.
+6. Confirm all checks pass and the test document is cleaned up.
+7. Test Google login separately after confirming Google provider and authorized domain settings.
+
+## Not yet production-ready
+
+- Registration form and submission workflow are not enabled.
+- External private file-storage provider has not been selected/integrated.
+- Event Admin provisioning and Super Admin provisioning must be controlled securely.
+- Existing event/competition/registration Rules still need fuller test coverage before accepting real registrations.
+- No real participant data, identity scans, or payment proofs should be entered yet.

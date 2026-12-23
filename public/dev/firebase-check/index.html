@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>Firebase Connection Check · HIMASI</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+</head>
+
+<body>
+  <main class="container auth-shell">
+    <a class="brand" href="/"><span class="brand-mark">H</span><span>HIMASI <span
+          class="muted">Digital</span></span></a>
+    <section class="auth-card">
+      <span class="eyebrow">Developer utility</span>
+      <h1>Firebase <span class="gradient-text">connection check</span></h1>
+      <p class="muted">Halaman ini hanya untuk pengujian teknis. Masuk terlebih dahulu, kemudian jalankan tes
+        baca/tulis/hapus dokumen sementara milik akun sendiri.</p>
+
+      <div class="notice" id="auth-state" role="status">Memeriksa status autentikasi...</div>
+      <div class="test-list" style="margin-top:20px">
+        <p><strong>1. Firebase App</strong><br><span id="app-result" class="muted">Menunggu...</span></p>
+        <p><strong>2. Firebase Authentication</strong><br><span id="auth-result" class="muted">Menunggu...</span></p>
+        <p><strong>3. Firestore read/write/delete</strong><br><span id="firestore-result" class="muted">Belum
+            dijalankan.</span></p>
+        <p><strong>4. Profile read</strong><br><span id="profile-result" class="muted">Belum dijalankan.</span></p>
+      </div>
+
+      <button class="button button-primary auth-submit" id="run-test" type="button" disabled>Jalankan tes
+        Firestore</button>
+      <button class="button button-secondary auth-submit" id="logout" type="button" hidden>Keluar</button>
+      <p class="auth-message" id="test-message" role="status" aria-live="polite"></p>
+      <p class="auth-switch"><a href="/auth/login/">Halaman login</a> · <a href="/">Beranda</a></p>
+    </section>
+  </main>
+  <script type="module" src="/assets/js/pages/firebase-check.js"></script>
+</body>
+
+</html>

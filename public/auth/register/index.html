@@ -2,22 +2,46 @@
 <html lang="id">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar Akun · HIMASI Digital</title>
-    <link rel="stylesheet" href="/assets/css/global.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>Daftar Akun · HIMASI Digital</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
 </head>
 
-<body>
-    <main class="container">
-        <section class="page-hero"><a class="brand" href="/"><span class="brand-mark">H</span><span>HIMASI <span
-                        class="muted">Digital</span></span></a>
-            <h1>Registrasi akun <span class="gradient-text">segera hadir</span></h1>
-            <p class="lead">Pembuatan akun peserta belum diaktifkan sampai konfigurasi Authentication dan Firestore
-                Rules selesai.</p>
-            <p><a class="button button-primary" href="/">Kembali ke beranda</a></p>
-        </section>
-    </main>
+<body data-auth-page="register">
+  <main class="container auth-shell">
+    <a class="brand" href="/"><span class="brand-mark">H</span><span>HIMASI <span
+          class="muted">Digital</span></span></a>
+    <section class="auth-card">
+      <span class="eyebrow">Akun peserta</span>
+      <h1>Buat akun <span class="gradient-text">HIMASI</span></h1>
+      <p class="muted">Gunakan email aktif. Akun yang dibuat melalui halaman ini otomatis memiliki role peserta.</p>
+
+      <form id="register-form" class="auth-form">
+        <label for="name">Nama lengkap</label>
+        <input id="name" name="name" type="text" autocomplete="name" minlength="2" maxlength="100" required>
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <small class="muted">Minimal 8 karakter.</small>
+
+        <button class="button button-primary auth-submit" type="submit" id="register-submit">Buat akun</button>
+      </form>
+
+      <div class="auth-divider"><span>atau</span></div>
+      <button class="button button-secondary auth-submit" type="button" id="google-sign-in">Daftar dengan
+        Google</button>
+      <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+      <p class="muted auth-switch">Sudah memiliki akun? <a href="/auth/login/">Masuk</a></p>
+      <p class="muted auth-switch"><a href="/">Kembali ke beranda</a></p>
+    </section>
+  </main>
+  <script type="module" src="/assets/js/pages/auth-page.js"></script>
 </body>
 
 </html>
